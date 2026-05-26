@@ -1,0 +1,955 @@
+====================================================
+  PAGECRUSH — FULL PRODUCT PLAN
+  "The most emotional page you can send someone."
+====================================================
+  Version: 1.0
+  Versions planned: 3
+  Goal: Go viral in week 1
+====================================================
+
+
+====================================================
+  THE CORE BET
+====================================================
+
+Don't compete with Canva on features.
+Win on emotion.
+
+Every single feature decision should ask one question:
+"Does this make the page feel more personal and special?"
+
+If the answer is no, don't build it yet.
+
+This is not a website builder.
+This is not a design tool.
+This is the best place to create emotional interactive pages
+and send them to people you care about.
+
+
+====================================================
+  WHAT IS PAGECRUSH
+====================================================
+
+A drag-and-drop web app where anyone can create a
+beautiful, animated, shareable page — a love letter,
+a birthday surprise, a friendship memory, a gaming
+profile — and send it to someone as a link.
+
+  Creator builds page
+  → shares link in DM or Discord
+  → recipient opens it and feels something
+  → recipient signs up to make their own
+  → loop repeats
+
+That loop is the entire business.
+
+
+====================================================
+  USE CASES
+====================================================
+
+  - Love proposals
+  - Birthday surprises
+  - Friendship memory pages
+  - Apology pages
+  - Gaming / clan announcements
+  - Anime / aesthetic profile pages
+  - Event invitations
+  - Memorial tributes
+  - Anniversary gifts
+  - "Just thinking of you" pages
+
+
+====================================================
+  TARGET AUDIENCE
+====================================================
+
+PRIMARY (launch with these):
+  - Teens and Gen Z (13–24)
+    They share everything. A beautiful link in a DM is currency.
+
+  - Couples
+    Proposals, anniversaries, surprise messages. High emotional stakes.
+
+  - Discord communities
+    Gaming clans, anime servers, friend groups. Share links constantly.
+
+  - Friend groups
+    Memory pages, inside jokes, group birthday projects.
+
+SECONDARY (grow into these):
+  - Aesthetic creators
+  - Gamers
+  - Apology senders
+  - Event hosts
+
+
+====================================================
+  SECTION 1 — THE VIRAL STRATEGY
+  (Read this before anything else)
+====================================================
+
+Features don't make products go viral. Loops do.
+Here is how you go popular in week 1.
+
+----------------------------------------------------
+TACTIC 1 — THE BADGE
+----------------------------------------------------
+
+Every published page has a subtle "Made with PageCrush"
+badge in the corner. When someone receives a page and
+loves it, they click the badge and land on the homepage.
+
+This is how Linktree grew.
+Never remove the badge on the free plan. Ever.
+
+----------------------------------------------------
+TACTIC 2 — DISCORD SEEDING
+----------------------------------------------------
+
+On launch day, post 3–5 example pages in the biggest
+relevant Discord servers:
+  - Proposal pages in relationship servers
+  - Gaming pages in gaming servers
+  - Anime pages in anime servers
+
+The example pages must be genuinely beautiful.
+They are your ad. Spend time on them.
+
+----------------------------------------------------
+TACTIC 3 — TIKTOK / REELS
+----------------------------------------------------
+
+Create 3 short videos before launch:
+  1. Someone receiving a proposal page and reacting
+  2. Someone building a birthday page in 60 seconds
+  3. A side-by-side: boring text message vs a PageCrush page
+
+Post these on launch day.
+Even 1 video going semi-viral = thousands of signups.
+
+----------------------------------------------------
+TACTIC 4 — REDDIT
+----------------------------------------------------
+
+Post in:
+  - r/relationship_advice
+  - r/teenagers
+  - r/discordapp
+
+Write like a real person sharing something they made,
+not like marketing. Show the page. Tell the story.
+
+----------------------------------------------------
+TACTIC 5 — STEAL THE MOMENT
+----------------------------------------------------
+
+Target seasonal events. If launching near Valentine's Day,
+Mother's Day, or graduation season — theme all your copy
+and example pages around that moment.
+
+Emotional events drive creation spikes.
+
+----------------------------------------------------
+TACTIC 6 — NO-ACCOUNT SANDBOX
+----------------------------------------------------
+
+The first thing a new user sees should be a beautiful
+demo page or an instant sandbox, NOT a signup form.
+
+Let them build without an account.
+Only ask for signup when they try to save or publish.
+
+This one change removes the biggest friction point
+and will double your conversion rate.
+
+----------------------------------------------------
+TACTIC 7 — DESIGN FOR THE SCREENSHOT
+----------------------------------------------------
+
+Confetti explosions, floating hearts, dramatic reveals —
+design every interaction so the recipient screenshots it
+and posts it with "someone sent me this and I cried."
+
+That is free marketing. Design for the screenshot moment.
+
+----------------------------------------------------
+TACTIC 8 — REAL-TIME VIEW COUNT
+----------------------------------------------------
+
+Show creators a live view count when their page is live.
+"Your page has been viewed 47 times" is addictive.
+Creators share their own pages more just to watch the number go up.
+More sharing = more views = more signups.
+
+----------------------------------------------------
+DAY-1 LAUNCH CHECKLIST
+----------------------------------------------------
+
+  [ ] 3 beautiful example pages live and shareable
+  [ ] Badge on all published pages from minute one
+  [ ] No-account sandbox working on mobile
+  [ ] TikTok/Reels video ready to post
+  [ ] Discord seeding posts written and ready
+  [ ] Reddit posts written (personal tone, not marketing)
+  [ ] Social media accounts for the product live
+  [ ] Email capture on homepage
+
+
+====================================================
+  SECTION 2 — VERSION 1 (MVP)
+  Goal: Ship fast. Polish what matters.
+====================================================
+
+A polished V1 beats a delayed V1.5.
+
+
+----------------------------------------------------
+2.1 ACCOUNT SYSTEM
+----------------------------------------------------
+
+  CRITICAL
+  - Sign up / log in (email + password minimum)
+  - Add Google OAuth immediately after launch — teens hate forms
+  - No-account sandbox mode (build without signing up)
+  - Auto-save every 30 seconds with a visible "Saved" indicator
+  - Project dashboard (list of saved projects, thumbnail, date)
+  - 5 project limit on free plan
+
+  HIGH
+  - Delete projects (soft delete, 30-day recovery)
+  - Edit project name and thumbnail
+
+
+----------------------------------------------------
+2.2 DRAG-AND-DROP EDITOR
+----------------------------------------------------
+
+  CRITICAL
+  - Drag elements (touch-first, works on phone)
+  - Resize elements (corner handles, aspect ratio lock)
+  - Select and multi-select
+  - Delete element (Delete key or trash icon)
+  - Undo / Redo — 20-step history, Ctrl+Z — SHIP AT LAUNCH
+  - Preview mode (see page as visitor, animations play, one-tap toggle)
+
+  HIGH
+  - Rotate elements (15-degree snap when holding Shift)
+  - Layer ordering (bring forward / send back)
+  - Duplicate element (Ctrl+D or long-press on mobile)
+  - Snap to grid (optional, 8px)
+
+  MEDIUM
+  - Align tools (center, left, right)
+  - Keyboard shortcuts panel
+
+
+----------------------------------------------------
+2.3 ELEMENT TYPES
+----------------------------------------------------
+
+  CRITICAL
+  - Text element
+  - Image upload (JPG, PNG, WebP, GIF — max 10MB, compress on upload)
+
+  HIGH
+  - Emoji picker (draggable, scalable standalone elements)
+  - Shapes (rectangle, circle, line, triangle)
+  - Buttons (label + optional link URL)
+
+  MEDIUM
+  - Stickers (100+ curated per theme)
+  - Dividers (decorative horizontal lines)
+
+  LOW
+  - Icon library
+  - Video embed (YouTube/TikTok URL)
+
+
+----------------------------------------------------
+2.4 TEXT CUSTOMIZATION
+----------------------------------------------------
+
+  CRITICAL
+  - Font family (curate 15 fonts across themes — not 100, just 15)
+  - Font size (slider, 8px to 120px)
+  - Color picker (hex input + color wheel + theme palette swatches)
+  - Bold / italic / underline
+
+  HIGH
+  - Text shadow (color, blur, offset X/Y)
+  - Text glow (color + intensity — popular in gaming / dark themes)
+  - Opacity (0–100% slider)
+
+  MEDIUM
+  - Letter spacing slider
+  - Gradient text (two-color fill — very popular aesthetic feature)
+  - Text outline / stroke
+
+
+----------------------------------------------------
+2.5 IMAGE FEATURES
+----------------------------------------------------
+
+  CRITICAL
+  - Upload and place image
+  - Resize and rotate
+  - Client-side compression before upload
+
+  HIGH
+  - Rounded corners slider
+  - Blur slider
+  - Drop shadow
+  - Opacity
+
+  MEDIUM
+  - Image filters (brightness, contrast, saturation)
+  - Grayscale / sepia toggle
+  - Flip horizontal / vertical
+
+
+----------------------------------------------------
+2.6 BACKGROUNDS
+----------------------------------------------------
+
+  CRITICAL
+  - Solid color (full color picker)
+  - Gradient presets (20 curated gradients per theme)
+
+  HIGH
+  - Custom two-color gradient with angle control
+  - Image background (fit / fill / tile)
+  - Animated backgrounds:
+      Particles, Aurora, Stars, Rain, Bubbles (CSS animations)
+
+  MEDIUM
+  - Pattern backgrounds (dots, lines, hearts, diamonds — 10 options)
+
+
+----------------------------------------------------
+2.7 THEMES — SHIP 3 FIRST, ADD 3 IN WEEK 2
+----------------------------------------------------
+
+  Romantic
+    Colors: soft pinks, rose, cream
+    Fonts: Playfair Display, Lora
+    Default BG: pink gradient with stars
+
+  Dark
+    Colors: near-black, deep purple, silver
+    Fonts: Space Grotesk, Rajdhani
+    Default BG: dark animated particles
+
+  Cute / Kawaii
+    Colors: pastel pink, lavender, mint
+    Fonts: Nunito, Quicksand
+    Default BG: pastel gradient with floating hearts
+
+  Pastel (week 2)
+    Colors: muted peach, lilac, sage
+    Fonts: Poppins, DM Sans
+
+  Gaming (week 2)
+    Colors: black, lime green, electric blue
+    Fonts: Orbitron, Exo 2
+
+  Cyberpunk (week 2)
+    Colors: dark bg, neon yellow, hot pink
+    Fonts: Share Tech Mono, Audiowide
+
+  Each theme changes: colors, fonts, default background,
+  UI chrome colors, sticker set, animation defaults.
+
+
+----------------------------------------------------
+2.8 ANIMATIONS (PRESETS ONLY — NO CUSTOM KEYFRAMES)
+----------------------------------------------------
+
+  CRITICAL
+  - Fade in (on load or on scroll into view)
+  - Floating (gentle up/down — CSS animation)
+  - Typing effect (text types itself character by character)
+
+  HIGH
+  - Glow pulse (pulsing glow on any element)
+  - Zoom in (scale 0.8 → 1 on load)
+  - Slide in (from left, right, top, or bottom)
+  - Typewriter reveal (dramatic, letter by letter)
+  - Animation delay per element (staggered sequences)
+
+  MEDIUM
+  - Shake (brief shake — good for attention elements)
+  - Bounce (bounces in on load — fun for emojis)
+  - Flip (3D flip reveal — great for "open me" pages)
+  - Scroll animations (elements animate in as visitor scrolls)
+
+
+----------------------------------------------------
+2.9 PUBLISH SYSTEM
+----------------------------------------------------
+
+  CRITICAL
+  - One-click publish → instant public URL
+  - Public URL format: pagecrush.com/p/slug-1234
+  - Copy link button (large, prominent)
+  - Unpublish / delete page anytime
+  - "Made with PageCrush" badge on all free pages — NEVER REMOVE
+  - Web Share API (native share sheet on mobile — iMessage, WhatsApp, etc.)
+
+  HIGH
+  - Real-time view count shown to creator
+  - Open Graph preview image (link looks good in Discord / iMessage)
+  - QR code for the page link
+
+  MEDIUM
+  - Page analytics (who reacted, when, where from) — V2
+  - Export as image (screenshot the page) — V2
+
+
+====================================================
+  SECTION 3 — VERSION 2 (GROWTH)
+  Goal: Make pages feel alive. Make them go viral.
+====================================================
+
+These are the features people screenshot and talk about.
+
+----------------------------------------------------
+3.1 MUSIC AND AUDIO
+----------------------------------------------------
+
+  CRITICAL
+  - Background audio upload (MP3/WAV, max 20MB)
+  - Autoplay on visit with mute button always visible to visitor
+  - Volume control (creator sets default, starts low)
+
+  HIGH
+  - Spotify embed (paste track URL, renders mini player)
+  - SoundCloud embed
+
+  MEDIUM
+  - Audio visualizer (animated waveform synced to music)
+  - Sound effects on interactions (button click sounds, reveal sounds)
+
+
+----------------------------------------------------
+3.2 TEMPLATES LIBRARY
+----------------------------------------------------
+
+  Proposal
+    Pre-built: animated message, photo frame, reveal button, confetti on click
+    Theme: Romantic
+
+  Birthday
+    Pre-built: countdown timer, gallery grid, friend message slots, confetti
+    Theme: Cute
+
+  Friendship
+    Pre-built: timeline of memories, photo collage, shared quotes
+    Theme: Pastel
+
+  Gaming
+    Pre-built: team roster, stats cards, team logo frame
+    Theme: Gaming
+
+  Apology
+    Pre-built: handwritten-style text, soft animations, personal photo
+    Theme: Dark
+
+  Love Letter
+    Pre-built: envelope open animation, scroll text, photo, music slot
+    Theme: Romantic
+
+  Event Invitation
+    Pre-built: event title, date, countdown, RSVP button, map pin
+    Theme: Any
+
+  Anime Tribute
+    Pre-built: character-style layout, Japanese font option, fan art frame
+    Theme: Cyberpunk
+
+  Anniversary
+    Pre-built: date counter ("together for X days"), gallery, music
+    Theme: Romantic
+
+  Memorial
+    Pre-built: photo, tribute text, candle animation, shared message wall
+    Theme: Dark
+
+
+----------------------------------------------------
+3.3 INTERACTIVE COMPONENTS
+----------------------------------------------------
+
+  CRITICAL
+  - Reveal button (click to reveal hidden text, image, or section)
+  - Countdown timer (live days/hours/minutes/seconds to a target date)
+  - Confetti explosion (on load, button click, or countdown end)
+
+  HIGH
+  - Floating hearts (animated hearts float up from bottom — 5 styles)
+  - Hidden message (visible only after scroll, click, or passcode)
+  - Image gallery (swipeable carousel, grid or slideshow mode)
+  - RSVP button (collects name + email + response, creator sees list)
+  - Typewriter reveal (text reveals itself dramatically)
+  - Scroll animations (elements animate in as visitor scrolls)
+
+  MEDIUM
+  - Fireworks effect (celebration animation)
+  - Poll / Question (single question, emoji reactions, creator sees results)
+  - Guestbook (visitors leave a message, creator approves before showing)
+  - Memory slider (before/after image comparison)
+  - Progress bar (e.g. "Our relationship: day 365")
+
+  LOW
+  - Map pin (drop a location — great for invitations)
+  - Embed YouTube video
+  - Embed TikTok video
+
+
+----------------------------------------------------
+3.4 VISITOR REACTIONS
+----------------------------------------------------
+
+  CRITICAL
+  - Reaction bar at bottom of published pages
+  - Reactions: ❤️ 😭 🔥 😍 ⭐
+  - Anonymous reactions (no account needed — removes all friction)
+
+  HIGH
+  - Clicking a reaction triggers a burst of that emoji on screen
+  - Creator sees reaction counts in their dashboard
+
+  MEDIUM
+  - Reaction milestone notifications ("Your page just hit 100 hearts!")
+
+
+----------------------------------------------------
+3.5 PRIVACY AND SCHEDULING
+----------------------------------------------------
+
+  HIGH
+  - Password-protected pages (styled lock screen before entry)
+  - Scheduled reveal (page unlocks at a specific date and time)
+  - Custom URL slug (pagecrush.com/p/happy-birthday-ava)
+
+  MEDIUM
+  - Birthday auto-reveal (enter recipient's birthday, unlocks at midnight)
+  - View once mode (page self-destructs after first view)
+  - Expiry date (page auto-unpublishes after a set date)
+  - Visitor count limit (page goes private after N views)
+
+
+----------------------------------------------------
+3.6 SHARING UPGRADES
+----------------------------------------------------
+
+  HIGH
+  - Custom page title and description (for link preview text)
+  - Custom OG image (thumbnail shown when link is shared)
+  - Page title shown in browser tab
+
+  MEDIUM
+  - Share to story (generate square image for Instagram/TikTok stories)
+  - Embed code (drop the page into another website as iframe)
+
+
+====================================================
+  SECTION 4 — VERSION 3 (SCALE)
+  Goal: Platform. Creators build followings. Discovery. Revenue.
+====================================================
+
+----------------------------------------------------
+4.1 AI TOOLS
+----------------------------------------------------
+
+  CRITICAL
+  - AI message writer
+    User describes their feeling → AI writes the message
+    Biggest retention driver. The #1 reason people get stuck is
+    not knowing what to write.
+
+  HIGH
+  - AI theme generator
+    Describe a vibe → get matching color palette, fonts, background
+  - AI layout assistant
+    Upload photos + describe goal → AI arranges the page
+
+  MEDIUM
+  - AI color palette generator
+  - AI sticker generator (describe a sticker, generate it)
+  - AI caption writer (for images in galleries)
+
+
+----------------------------------------------------
+4.2 SOCIAL AND COMMUNITY
+----------------------------------------------------
+
+  CRITICAL
+  - Explore / trending feed
+    Public pages by category: Emotional, Gaming, Aesthetic, Funny
+    This is what turns the product into a platform
+
+  HIGH
+  - Creator profiles (username, bio, showcase of public pages)
+  - Follow creators (get notified when they publish)
+  - Remix / duplicate (copy a public page as your starting template)
+
+  MEDIUM
+  - Featured creators (curated spotlight on explore page)
+  - Weekly best pages (email digest of most-reacted pages)
+  - Collections / playlists of pages
+
+
+----------------------------------------------------
+4.3 COLLABORATION
+----------------------------------------------------
+
+  HIGH
+  - Co-edit mode (invite others to edit a page together, live cursors)
+  - Contribution slots (others add their photo/message to your template)
+    Great for group birthday pages — everyone contributes, one person sends
+
+  MEDIUM
+  - Comment on elements during collaboration
+  - Version history (restore older versions)
+
+
+====================================================
+  SECTION 5 — EDITOR UX AND DESIGN RULES
+====================================================
+
+----------------------------------------------------
+5.1 MOBILE EDITOR (MOST IMPORTANT THING)
+----------------------------------------------------
+
+Your users are on their phones.
+If the editor is bad on mobile, the product fails.
+
+  CRITICAL
+  - Bottom-anchored toolbar (thumb reach — never top bar on mobile)
+  - Every touch target minimum 44x44px
+  - Pinch to zoom the canvas
+  - Tapping an element opens a bottom sheet with its properties
+  - All critical actions reachable with one thumb
+
+  HIGH
+  - Long-press an element for move/duplicate/delete menu
+  - Floating property panel (slides up from bottom)
+  - Swipe to dismiss panels
+
+  MEDIUM
+  - Shake to undo (mobile gesture — delightful when discovered)
+  - Haptic feedback on element snap
+
+
+----------------------------------------------------
+5.2 VISUAL DESIGN DIRECTION
+----------------------------------------------------
+
+  DO:
+  - Glassmorphism cards and panels
+  - Blur backdrops on overlays and modals
+  - Smooth CSS transitions on everything
+  - Rounded corners on all elements
+  - Full-bleed published pages — no white borders, no padding
+  - Theme-consistent UI chrome in the editor
+  - Skeleton loading screens instead of spinners
+  - 8px spacing grid consistently
+
+  AVOID:
+  - Heavy JS animation libraries (GSAP on mobile = jank)
+  - More than 5 visible toolbar actions at once (hide the rest)
+  - Desktop-only patterns (hover states, right-click menus)
+  - Showing all options at once — use progressive disclosure
+  - Default browser styles on any visible UI
+  - Loading spinners — use skeleton screens
+  - Generic "AI aesthetic" (flat, grey, soulless)
+
+
+----------------------------------------------------
+5.3 PERFORMANCE TARGETS
+----------------------------------------------------
+
+  Published page initial load:   < 2 seconds on 4G
+  Editor first paint:            < 3 seconds
+  Image compression:             Client-side before upload, target < 500KB
+  Max image upload:              10MB raw
+  Max audio upload:              20MB
+  Canvas drag FPS:               > 30fps on mid-range Android
+  Time to first publishable page: < 5 minutes for a brand new user
+
+
+----------------------------------------------------
+5.4 FONTS TO INCLUDE
+----------------------------------------------------
+
+  Romantic: Playfair Display, Lora, Great Vibes, Dancing Script
+  Dark: Space Grotesk, Rajdhani, Bebas Neue
+  Cute: Nunito, Quicksand, Pacifico
+  Gaming: Orbitron, Exo 2, Russo One
+  Cyberpunk: Share Tech Mono, Audiowide, Oxanium
+  Aesthetic: Cormorant Garamond, DM Serif Display
+  Handwritten: Caveat, Indie Flower, Satisfy
+  Clean: Poppins, DM Sans, Inter
+
+  Total: ~20 fonts. Do not add more in V1.
+  Source from Google Fonts. Load only what the current theme uses.
+
+
+====================================================
+  SECTION 6 — TECHNICAL DECISIONS
+====================================================
+
+----------------------------------------------------
+6.1 CANVAS APPROACH (DECIDE BEFORE BUILDING)
+----------------------------------------------------
+
+  Option A — DOM-based transforms
+    Pros: Easier to build, CSS animations work natively,
+          simpler layer management in HTML
+    Cons: Performance limits at scale, less control
+    Verdict: Good enough for V1, migrate later if needed
+
+  Option B — HTML5 Canvas (Fabric.js or Konva.js)
+    Pros: Better performance, more precise control,
+          easier export
+    Cons: More complex, touch handling is manual work
+    Verdict: Use Fabric.js if you want to do it right from day one
+
+  Option C — Custom Canvas API
+    Pros: Full control
+    Cons: Months of work, re-inventing every wheel
+    Verdict: Never do this
+
+  Recommendation: Start with DOM + Moveable library for V1.
+  Migrate to Fabric.js or Konva before V2 if needed.
+
+
+----------------------------------------------------
+6.2 DATA MODEL
+----------------------------------------------------
+
+  Page object:
+    {
+      id, slug, title, creatorId,
+      isPublished, isPasswordProtected,
+      revealAt, expiresAt, viewCount,
+      theme, background{},
+      elements: [ ... ],
+      settings: { music, reactions, guestbook }
+    }
+
+  Element object:
+    {
+      id, type, x, y, width, height,
+      rotation, opacity, zIndex,
+      animations: [],
+      props: { /* type-specific data */ }
+    }
+
+  Store as JSON. Render client-side.
+  This means no Google indexing in V1 — that's fine.
+  Add SSR in V2 for SEO if needed.
+
+
+----------------------------------------------------
+6.3 RECOMMENDED STACK
+----------------------------------------------------
+
+  Frontend:
+    - React or SvelteKit
+    - Tailwind CSS
+    - Fabric.js or Konva.js for canvas
+    - Framer Motion for UI transitions
+    - Zustand for editor state
+    - React Query for data fetching
+
+  Backend:
+    - Node.js + Express or Next.js API routes
+    - PostgreSQL for users and pages
+    - Redis for session management and view counts
+    - Cloudflare R2 or AWS S3 for image/audio storage
+    - Cloudflare CDN for global delivery
+    - Vercel or Railway for hosting
+
+  Auth:
+    - NextAuth or Clerk (fastest to implement)
+
+  Image processing:
+    - Sharp (server-side) or browser-image-compression (client-side)
+
+  NSFW detection:
+    - NSFWjs (client-side) + secondary server scan
+
+
+====================================================
+  SECTION 7 — CONTENT SAFETY
+  (Non-negotiable. Do this before launch, not after.)
+====================================================
+
+Public pages + teen users = you need moderation from day one.
+One viral bad incident can kill the product before it starts.
+
+  CRITICAL
+  - Report button on all published pages (one tap for visitors)
+  - Automated NSFW image scan before storing any upload
+  - Clear Terms of Service (minimum age 13, no NSFW, no harassment)
+  - Rate limiting on page creation per account
+
+  HIGH
+  - Manual review queue for reported pages
+  - Unpublish in one click from the moderation dashboard
+  - DMCA takedown process (music, images, fan art — all risky)
+
+  MEDIUM
+  - Block user (creator blocks specific users from reacting or viewing)
+  - Content warning screen (optional, shown before page loads)
+  - Age gate on pages marked as mature content
+
+
+====================================================
+  SECTION 8 — MONETIZATION
+====================================================
+
+Keep the free plan generous.
+Viral growth depends on free users sharing widely.
+Premium must feel like a genuine upgrade, not a wall.
+
+----------------------------------------------------
+FREE PLAN
+----------------------------------------------------
+
+  - 5 published pages
+  - 50MB image storage
+  - 6 starter themes
+  - Basic 6 animations
+  - No background music
+  - Basic interactive components only
+  - View count only (no full analytics)
+  - PageCrush badge on all pages (never remove this)
+
+----------------------------------------------------
+PREMIUM — $5/month or $40/year
+----------------------------------------------------
+
+  - Unlimited published pages
+  - 5GB storage
+  - All themes (+ new ones added monthly)
+  - All animations + custom timing and delays
+  - Background music upload
+  - All interactive components
+  - Password protection
+  - Scheduled reveal
+  - Custom URL slug
+  - Remove PageCrush badge
+  - Original image quality (no compression)
+  - Full analytics (views, reactions, clicks, time on page)
+  - Priority support
+
+----------------------------------------------------
+FUTURE REVENUE STREAMS (V3+)
+----------------------------------------------------
+
+  - Template marketplace (creators sell their templates)
+  - Team / group plan (for collaborating friend groups)
+  - White-label (brands sending personalized pages)
+  - Premium sticker packs
+
+
+====================================================
+  SECTION 9 — KEY DECISIONS BEFORE YOU BUILD
+====================================================
+
+These are architectural bets that shape everything.
+Answer these before writing a single line of code.
+
+  1. Canvas approach
+     DOM-based (easier, ship faster) or HTML5 Canvas (harder, more control)?
+     Recommendation: DOM + Moveable for V1, upgrade later.
+
+  2. Mobile editor from day 1?
+     Full editor on mobile, or view-only on mobile in V1?
+     Recommendation: Full mobile editor. It's harder but your users live there.
+
+  3. Page rendering
+     JSON rendered client-side (simple, no SEO) or SSR (complex, indexable)?
+     Recommendation: Client-side in V1. SSR is a V2 problem.
+
+  4. Free plan page limit
+     5 pages is recommended. Enough to feel free, enough to nudge upgrades.
+     Validate this number with real users in week 2.
+
+  5. Minimum age
+     Set 13. COPPA compliance required for US users under 13.
+     Add a date of birth field on signup.
+
+  6. Content moderation resourcing
+     Who reviews reports? Budget for this before launch, not after
+     the first incident.
+
+  7. What happens when free storage is full?
+     Soft block (can't upload new images) or compress older images?
+     Decide the UX flow before users hit the wall.
+
+
+====================================================
+  SECTION 10 — WHAT NOT TO BUILD
+====================================================
+
+Every feature you skip = more time making the core better.
+
+  SKIP: Video export / rendering
+  WHY:  Months of work, massive infra cost
+  DO:   Let users screen-record. They already do.
+
+  SKIP: Advanced AI in V1 or V2
+  WHY:  Distraction from the core editor
+  DO:   Ship AI message writer in V3 first, nothing else.
+
+  SKIP: Real-time collaboration in V1
+  WHY:  Complex infra, low demand before social features exist
+  DO:   Add in V3 after explore feed is live.
+
+  SKIP: File uploads over 20MB
+  WHY:  Storage cost, load time, mobile issues
+  DO:   Compress aggressively, enforce limits, communicate clearly.
+
+  SKIP: Custom domain support
+  WHY:  Complex DNS management, SSL certs, ongoing support burden
+  DO:   Custom slug + badge removal is enough for premium users.
+
+  SKIP: Native mobile app in V1 or V2
+  WHY:  Huge engineering cost, slow to ship
+  DO:   PWA with offline save covers 90% of the need.
+
+  SKIP: Full analytics dashboard in V1
+  WHY:  Build the product first, analytics second
+  DO:   Just show view count in V1. Expand in V2.
+
+  SKIP: Public API or embed support
+  WHY:  Support burden before product-market fit
+  DO:   Ship after you know what people actually want to embed.
+
+  SKIP: Marketplace or creator payments
+  WHY:  Legal complexity, payment infra, chargeback hell
+  DO:   Premium subscription first. Marketplace is a V3+ idea.
+
+  SKIP: Video elements as drag-and-drop items in V1
+  WHY:  Autoplay restrictions, storage, load times
+  DO:   Images + GIFs + audio covers most emotional needs.
+
+
+====================================================
+  THE ONE SENTENCE THAT MATTERS
+====================================================
+
+  Ship something beautiful, get it in front of 10 real people,
+  and watch what happens.
+
+  The feedback from those 10 people is worth more than
+  anything else in this document.
+
+
+====================================================
+  END OF PLAN — PAGECRUSH
+====================================================

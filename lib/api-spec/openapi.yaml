@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PageCrush API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: pages
+    description: Page CRUD and publishing
+  - name: elements
+    description: Element management within pages
+  - name: reactions
+    description: Visitor reactions on published pages
+  - name: uploads
+    description: File upload operations
+  - name: users
+    description: User profile and dashboard
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,364 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Pages ──────────────────────────────────────────────────────────────────
+  /pages:
+    get:
+      operationId: listPages
+      tags: [pages]
+      summary: List the authenticated user's pages
+      responses:
+        "200":
+          description: User's pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Page"
+
+    post:
+      operationId: createPage
+      tags: [pages]
+      summary: Create a new page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageInput"
+      responses:
+        "201":
+          description: Created page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+  /pages/{id}:
+    get:
+      operationId: getPage
+      tags: [pages]
+      summary: Get a page by ID (owner) or public slug
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updatePage
+      tags: [pages]
+      summary: Update page metadata, background, or theme
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageUpdate"
+      responses:
+        "200":
+          description: Updated page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+    delete:
+      operationId: deletePage
+      tags: [pages]
+      summary: Delete a page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /pages/{id}/publish:
+    post:
+      operationId: publishPage
+      tags: [pages]
+      summary: Publish a page (makes it publicly accessible)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published page with public URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+  /pages/{id}/unpublish:
+    post:
+      operationId: unpublishPage
+      tags: [pages]
+      summary: Unpublish a page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Unpublished page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+  /pages/{id}/elements:
+    get:
+      operationId: listElements
+      tags: [elements]
+      summary: List all elements on a page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Page elements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Element"
+
+    post:
+      operationId: createElement
+      tags: [elements]
+      summary: Add an element to a page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ElementInput"
+      responses:
+        "201":
+          description: Created element
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Element"
+
+  /pages/{id}/elements/batch:
+    put:
+      operationId: batchUpdateElements
+      tags: [elements]
+      summary: Replace all elements on a page (full canvas save)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ElementBatch"
+      responses:
+        "200":
+          description: Saved elements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Element"
+
+  /elements/{elementId}:
+    patch:
+      operationId: updateElement
+      tags: [elements]
+      summary: Update an element's position, size, or props
+      parameters:
+        - name: elementId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ElementUpdate"
+      responses:
+        "200":
+          description: Updated element
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Element"
+
+    delete:
+      operationId: deleteElement
+      tags: [elements]
+      summary: Remove an element from a page
+      parameters:
+        - name: elementId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Public page view ───────────────────────────────────────────────────────
+  /p/{slug}:
+    get:
+      operationId: getPublicPage
+      tags: [pages]
+      summary: Get a published page by slug (public, no auth)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Published page data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicPage"
+        "404":
+          description: Not found or not published
+
+  /p/{slug}/view:
+    post:
+      operationId: recordView
+      tags: [pages]
+      summary: Increment view count for a published page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated view count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ViewCount"
+
+  # ── Reactions ──────────────────────────────────────────────────────────────
+  /p/{slug}/reactions:
+    get:
+      operationId: getReactions
+      tags: [reactions]
+      summary: Get reaction counts for a published page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reaction counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReactionCounts"
+
+    post:
+      operationId: addReaction
+      tags: [reactions]
+      summary: Add a reaction to a published page (anonymous)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactionInput"
+      responses:
+        "200":
+          description: Updated reaction counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReactionCounts"
+
+
+  # ── User dashboard wow endpoints ───────────────────────────────────────────
+  /users/me/stats:
+    get:
+      operationId: getMyStats
+      tags: [users]
+      summary: Aggregated stats for the current user (total views, reactions, pages)
+      responses:
+        "200":
+          description: User stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserStats"
+
+  /users/me/pages/recent:
+    get:
+      operationId: getRecentPages
+      tags: [users]
+      summary: Most recently edited pages (up to 5)
+      responses:
+        "200":
+          description: Recent pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Page"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +398,253 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ── Page schemas ──────────────────────────────────────────────────────────
+    Page:
+      type: object
+      required: [id, title, slug, isPublished, theme, viewCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        isPublished:
+          type: boolean
+        theme:
+          type: string
+          enum: [romantic, dark, cute]
+        background:
+          $ref: "#/components/schemas/Background"
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Element"
+        viewCount:
+          type: integer
+        reactionCounts:
+          $ref: "#/components/schemas/ReactionCounts"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PageInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        theme:
+          type: string
+          enum: [romantic, dark, cute]
+          default: romantic
+
+    PageUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        theme:
+          type: string
+          enum: [romantic, dark, cute]
+        background:
+          $ref: "#/components/schemas/Background"
+
+    PublicPage:
+      type: object
+      required: [id, title, slug, theme, viewCount, elements]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        theme:
+          type: string
+        background:
+          $ref: "#/components/schemas/Background"
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Element"
+        viewCount:
+          type: integer
+        reactionCounts:
+          $ref: "#/components/schemas/ReactionCounts"
+
+    Background:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [solid, gradient, image, animated]
+        value:
+          type: string
+        gradient:
+          type: object
+          properties:
+            from:
+              type: string
+            to:
+              type: string
+            angle:
+              type: integer
+        animationType:
+          type: string
+          enum: [particles, aurora, stars, rain, bubbles]
+
+    # ── Element schemas ───────────────────────────────────────────────────────
+    Element:
+      type: object
+      required: [id, pageId, type, x, y, width, height, zIndex]
+      properties:
+        id:
+          type: integer
+        pageId:
+          type: integer
+        type:
+          type: string
+          enum: [text, image, emoji, shape, button]
+        x:
+          type: number
+        y:
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+        rotation:
+          type: number
+        opacity:
+          type: number
+        zIndex:
+          type: integer
+        animation:
+          type: string
+          enum: [none, fadeIn, float, typing, glowPulse, zoomIn, slideIn, bounce]
+        animationDelay:
+          type: number
+        props:
+          type: object
+          description: Type-specific properties (text content, image URL, emoji char, shape type, button label/url)
+
+    ElementInput:
+      type: object
+      required: [type, x, y, width, height]
+      properties:
+        type:
+          type: string
+          enum: [text, image, emoji, shape, button]
+        x:
+          type: number
+        y:
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+        rotation:
+          type: number
+        opacity:
+          type: number
+        zIndex:
+          type: integer
+        animation:
+          type: string
+        animationDelay:
+          type: number
+        props:
+          type: object
+
+    ElementUpdate:
+      type: object
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+        rotation:
+          type: number
+        opacity:
+          type: number
+        zIndex:
+          type: integer
+        animation:
+          type: string
+        animationDelay:
+          type: number
+        props:
+          type: object
+
+    ElementBatch:
+      type: object
+      required: [elements]
+      properties:
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/ElementInput"
+
+    # ── Reaction schemas ──────────────────────────────────────────────────────
+    ReactionCounts:
+      type: object
+      properties:
+        heart:
+          type: integer
+        cry:
+          type: integer
+        fire:
+          type: integer
+        eyes:
+          type: integer
+        star:
+          type: integer
+
+    ReactionInput:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [heart, cry, fire, eyes, star]
+
+    # ── Upload result ─────────────────────────────────────────────────────────
+    UploadResult:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    # ── Stats schemas ─────────────────────────────────────────────────────────
+    UserStats:
+      type: object
+      required: [totalPages, publishedPages, totalViews, totalReactions]
+      properties:
+        totalPages:
+          type: integer
+        publishedPages:
+          type: integer
+        totalViews:
+          type: integer
+        totalReactions:
+          type: integer
+
+    ViewCount:
+      type: object
+      required: [viewCount]
+      properties:
+        viewCount:
+          type: integer
