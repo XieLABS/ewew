@@ -14,7 +14,8 @@ router.get("/:slug", async (req, res) => {
       .from(pagesTable)
       .where(eq(pagesTable.slug, slug));
 
-    if (!page || !page.isPublished) {
+    const isPreview = req.query.preview === "1";
+    if (!page || (!page.isPublished && !isPreview)) {
       res.status(404).json({ error: "Not found" });
       return;
     }

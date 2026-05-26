@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useGetPage, useUpdatePage, useListElements, useBatchUpdateElements, useCreateElement, useDeleteElement, usePublishPage, useUnpublishPage, getGetPageQueryKey, getListElementsQueryKey } from "@workspace/api-client-react";
+import { useGetPage, useUpdatePage, useListElements, useCreateElement, useUpdateElement, useDeleteElement, usePublishPage, useUnpublishPage, getGetPageQueryKey, getListElementsQueryKey } from "@workspace/api-client-react";
 import { Type, Image as ImageIcon, Square, SmilePlus, Loader2, ArrowLeft, Save, Trash2, Check, Settings, Globe, MousePointer2, Undo, Redo, LayoutTemplate } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -39,11 +39,14 @@ export default function Editor() {
   });
 
   const createElement = useCreateElement();
+  const updateElementMutation = useUpdateElement();
+  const deleteElementMutation = useDeleteElement();
   const updatePage = useUpdatePage();
   const publishPage = usePublishPage();
   const unpublishPage = useUnpublishPage();
-  const batchUpdateElements = useBatchUpdateElements();
-  const deleteElement = useDeleteElement();
+
+  // Per-element debounce map — IDs are stable (set at creation, never change)
+  const patchDebounce = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
   const handleTogglePublish = () => {
     if (!page) return;
@@ -65,9 +68,6 @@ export default function Editor() {
   const [history, setHistory] = useState<EditorElement[][]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
 
-  // Auto-save refs
-  const lastSavedElements = useRef<EditorElement[]>([]);
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Initialize elements from server
   useEffect(() => {
@@ -78,7 +78,6 @@ export default function Editor() {
         type: e.type as any
       }));
       setElements(parsed);
-      lastSavedElements.current = JSON.parse(JSON.stringify(parsed));
       setHistory([JSON.parse(JSON.stringify(parsed))]);
       setHistoryIndex(0);
     }
@@ -95,53 +94,48 @@ export default function Editor() {
     });
   }, [historyIndex]);
 
-  // Auto-save logic
-  const triggerAutoSave = useCallback((newElements: EditorElement[]) => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    
+  // Per-element debounced PATCH — element IDs are stable (set at creation, never reassigned)
+  const saveElement = useCallback((el: EditorElement) => {
+    const existing = patchDebounce.current.get(el.id);
+    if (existing) clearTimeout(existing);
     setIsSaving(true);
-    saveTimeoutRef.current = setTimeout(() => {
-      batchUpdateElements.mutate({
-        id: pageId,
+    const timer = setTimeout(() => {
+      patchDebounce.current.delete(el.id);
+      updateElementMutation.mutate({
+        elementId: el.id,
         data: {
-          elements: newElements.map(e => ({
-            type: e.type as any,
-            x: e.x,
-            y: e.y,
-            width: e.width,
-            height: e.height,
-            rotation: e.rotation,
-            opacity: e.opacity,
-            zIndex: e.zIndex,
-            animation: e.animation,
-            animationDelay: e.animationDelay,
-            props: e.props
-          }))
-        }
-      }, {
-        onSuccess: () => {
-          setIsSaving(false);
-          lastSavedElements.current = JSON.parse(JSON.stringify(newElements));
+          x: el.x, y: el.y,
+          width: el.width, height: el.height,
+          rotation: el.rotation ?? 0,
+          opacity: el.opacity ?? 1,
+          zIndex: el.zIndex,
+          animation: el.animation ?? 'none',
+          animationDelay: el.animationDelay ?? 0,
+          props: el.props ?? {},
         },
-        onError: () => {
-          setIsSaving(false);
-        }
+      }, {
+        onSettled: () => {
+          if (patchDebounce.current.size === 0) setIsSaving(false);
+        },
       });
-    }, 2000);
-  }, [pageId, batchUpdateElements]);
+    }, 800);
+    patchDebounce.current.set(el.id, timer);
+  }, [updateElementMutation]);
 
   const updateElement = (id: number, changes: Partial<EditorElement>) => {
     const newElements = elements.map(e => e.id === id ? { ...e, ...changes } : e);
     setElements(newElements);
-    triggerAutoSave(newElements);
+    const updated = newElements.find(e => e.id === id);
+    if (updated) saveElement(updated);
   };
 
   const updateElementAndHistory = (id: number, changes: Partial<EditorElement>) => {
     const newElements = elements.map(e => e.id === id ? { ...e, ...changes } : e);
     setElements(newElements);
     pushHistory(newElements);
-    triggerAutoSave(newElements);
-  }
+    const updated = newElements.find(e => e.id === id);
+    if (updated) saveElement(updated);
+  };
 
   const handleAddText = () => {
     const newEl: any = {
@@ -158,7 +152,6 @@ export default function Editor() {
         setElements(newElements);
         setSelectedId(saved.id);
         pushHistory(newElements);
-        lastSavedElements.current = newElements;
       }
     });
   };
@@ -178,7 +171,6 @@ export default function Editor() {
         setElements(newElements);
         setSelectedId(saved.id);
         pushHistory(newElements);
-        lastSavedElements.current = newElements;
       }
     });
   };
@@ -198,7 +190,6 @@ export default function Editor() {
         setElements(newElements);
         setSelectedId(saved.id);
         pushHistory(newElements);
-        lastSavedElements.current = newElements;
       }
     });
   };
@@ -218,7 +209,6 @@ export default function Editor() {
         setElements(newElements);
         setSelectedId(saved.id);
         pushHistory(newElements);
-        lastSavedElements.current = newElements;
       }
     });
   };
@@ -247,7 +237,6 @@ export default function Editor() {
           setElements(newElements);
           setSelectedId(saved.id);
           pushHistory(newElements);
-          lastSavedElements.current = newElements;
         }
       });
     } catch (err) {
@@ -257,13 +246,15 @@ export default function Editor() {
 
   const handleDelete = () => {
     if (selectedId) {
-      deleteElement.mutate({ elementId: selectedId }, {
+      // Cancel any pending save for this element
+      const timer = patchDebounce.current.get(selectedId);
+      if (timer) { clearTimeout(timer); patchDebounce.current.delete(selectedId); }
+      deleteElementMutation.mutate({ elementId: selectedId }, {
         onSuccess: () => {
           const newElements = elements.filter(e => e.id !== selectedId);
           setElements(newElements);
           setSelectedId(null);
           pushHistory(newElements);
-          triggerAutoSave(newElements);
         }
       });
     }
@@ -273,9 +264,7 @@ export default function Editor() {
     if (historyIndex > 0) {
       const newIndex = historyIndex - 1;
       setHistoryIndex(newIndex);
-      const newElements = history[newIndex];
-      setElements(newElements);
-      triggerAutoSave(newElements);
+      setElements(history[newIndex]);
     }
   };
 
@@ -283,9 +272,7 @@ export default function Editor() {
     if (historyIndex < history.length - 1) {
       const newIndex = historyIndex + 1;
       setHistoryIndex(newIndex);
-      const newElements = history[newIndex];
-      setElements(newElements);
-      triggerAutoSave(newElements);
+      setElements(history[newIndex]);
     }
   };
 
@@ -358,7 +345,7 @@ export default function Editor() {
               <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
             </label>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setLocation(`/p/${page.slug}`)} className="bg-white">
+          <Button variant="outline" size="sm" onClick={() => window.open(`/p/${page.slug}?preview=1`, '_blank')} className="bg-white">
             <Globe className="w-4 h-4 mr-2" /> Preview
           </Button>
         </div>
