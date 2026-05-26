@@ -1,22 +1,17 @@
 import { Router } from "express";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, elementsTable, pagesTable } from "@workspace/db";
-import { requireAuth, type AuthedRequest } from "../middlewares/requireAuth";
 import { formatElement } from "./pages";
 
 const router = Router();
 
 // GET /api/pages/:id/elements
-router.get("/:id/elements", requireAuth, async (req, res) => {
+router.get("/:id/elements", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const pageId = parseInt(String(req.params.id));
     if (isNaN(pageId)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-    const [page] = await db
-      .select()
-      .from(pagesTable)
-      .where(and(eq(pagesTable.id, pageId), eq(pagesTable.clerkId, clerkId)));
+    const [page] = await db.select().from(pagesTable).where(eq(pagesTable.id, pageId));
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
 
     const elements = await db.select().from(elementsTable).where(eq(elementsTable.pageId, pageId));
@@ -28,16 +23,12 @@ router.get("/:id/elements", requireAuth, async (req, res) => {
 });
 
 // POST /api/pages/:id/elements
-router.post("/:id/elements", requireAuth, async (req, res) => {
+router.post("/:id/elements", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const pageId = parseInt(String(req.params.id));
     if (isNaN(pageId)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-    const [page] = await db
-      .select()
-      .from(pagesTable)
-      .where(and(eq(pagesTable.id, pageId), eq(pagesTable.clerkId, clerkId)));
+    const [page] = await db.select().from(pagesTable).where(eq(pagesTable.id, pageId));
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
 
     const { type, x = 100, y = 100, width = 200, height = 100, rotation = 0, opacity = 1, zIndex = 0, animation = "none", animationDelay = 0, props = {} } = req.body;
@@ -55,31 +46,24 @@ router.post("/:id/elements", requireAuth, async (req, res) => {
 });
 
 // PUT /api/pages/:id/elements/batch
-router.put("/:id/elements/batch", requireAuth, async (req, res) => {
+router.put("/:id/elements/batch", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const pageId = parseInt(String(req.params.id));
     if (isNaN(pageId)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-    const [page] = await db
-      .select()
-      .from(pagesTable)
-      .where(and(eq(pagesTable.id, pageId), eq(pagesTable.clerkId, clerkId)));
+    const [page] = await db.select().from(pagesTable).where(eq(pagesTable.id, pageId));
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
 
     const { elements = [] } = req.body;
 
-    // Delete all existing elements for this page
     await db.delete(elementsTable).where(eq(elementsTable.pageId, pageId));
 
     if (elements.length === 0) {
-      // Update page updatedAt
       await db.update(pagesTable).set({ updatedAt: new Date() }).where(eq(pagesTable.id, pageId));
       res.json([]);
       return;
     }
 
-    // Insert new batch
     const rows = elements.map((el: Record<string, unknown>, idx: number) => ({
       pageId,
       type: (el.type as string) || "text",
@@ -96,7 +80,6 @@ router.put("/:id/elements/batch", requireAuth, async (req, res) => {
     }));
 
     const inserted = await db.insert(elementsTable).values(rows).returning();
-
     await db.update(pagesTable).set({ updatedAt: new Date() }).where(eq(pagesTable.id, pageId));
 
     res.json(inserted.map(formatElement));

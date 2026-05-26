@@ -1,8 +1,6 @@
 import { Router } from "express";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { db, pagesTable, elementsTable } from "@workspace/db";
-import { requireAuth, type AuthedRequest } from "../middlewares/requireAuth";
-import { logger } from "../lib/logger";
 
 const router = Router();
 
@@ -57,15 +55,20 @@ function formatElement(el: typeof elementsTable.$inferSelect) {
   };
 }
 
-// GET /api/pages — list user's pages
-router.get("/", requireAuth, async (req, res) => {
+// GET /api/pages?ids=1,2,3 — fetch pages by IDs (stored in localStorage on client)
+router.get("/", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
+    const raw = req.query.ids as string | undefined;
+    if (!raw) { res.json([]); return; }
+    const ids = raw.split(",").map(Number).filter(n => !isNaN(n) && n > 0);
+    if (ids.length === 0) { res.json([]); return; }
+
     const pages = await db
       .select()
       .from(pagesTable)
-      .where(eq(pagesTable.clerkId, clerkId))
+      .where(inArray(pagesTable.id, ids))
       .orderBy(desc(pagesTable.updatedAt));
+
     res.json(pages.map((p) => formatPage(p)));
   } catch (err) {
     req.log.error({ err }, "Failed to list pages");
@@ -74,15 +77,13 @@ router.get("/", requireAuth, async (req, res) => {
 });
 
 // POST /api/pages — create page
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const { title = "Untitled Page", theme = "romantic" } = req.body;
-
     const slug = generateSlug(title);
     const [page] = await db
       .insert(pagesTable)
-      .values({ clerkId, title, slug, theme })
+      .values({ title, slug, theme })
       .returning();
 
     res.status(201).json(formatPage(page));
@@ -93,24 +94,15 @@ router.post("/", requireAuth, async (req, res) => {
 });
 
 // GET /api/pages/:id
-router.get("/:id", requireAuth, async (req, res) => {
+router.get("/:id", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-    const [page] = await db
-      .select()
-      .from(pagesTable)
-      .where(and(eq(pagesTable.id, id), eq(pagesTable.clerkId, clerkId)));
-
+    const [page] = await db.select().from(pagesTable).where(eq(pagesTable.id, id));
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
 
-    const elements = await db
-      .select()
-      .from(elementsTable)
-      .where(eq(elementsTable.pageId, id));
-
+    const elements = await db.select().from(elementsTable).where(eq(elementsTable.pageId, id));
     res.json(formatPage(page, elements));
   } catch (err) {
     req.log.error({ err }, "Failed to get page");
@@ -119,9 +111,8 @@ router.get("/:id", requireAuth, async (req, res) => {
 });
 
 // PATCH /api/pages/:id
-router.patch("/:id", requireAuth, async (req, res) => {
+router.patch("/:id", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
@@ -134,11 +125,10 @@ router.patch("/:id", requireAuth, async (req, res) => {
     const [page] = await db
       .update(pagesTable)
       .set(updates)
-      .where(and(eq(pagesTable.id, id), eq(pagesTable.clerkId, clerkId)))
+      .where(eq(pagesTable.id, id))
       .returning();
 
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
-
     const elements = await db.select().from(elementsTable).where(eq(elementsTable.pageId, id));
     res.json(formatPage(page, elements));
   } catch (err) {
@@ -148,18 +138,13 @@ router.patch("/:id", requireAuth, async (req, res) => {
 });
 
 // DELETE /api/pages/:id
-router.delete("/:id", requireAuth, async (req, res) => {
+router.delete("/:id", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
     await db.delete(elementsTable).where(eq(elementsTable.pageId, id));
-    const [page] = await db
-      .delete(pagesTable)
-      .where(and(eq(pagesTable.id, id), eq(pagesTable.clerkId, clerkId)))
-      .returning();
-
+    const [page] = await db.delete(pagesTable).where(eq(pagesTable.id, id)).returning();
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
     res.status(204).send();
   } catch (err) {
@@ -169,16 +154,15 @@ router.delete("/:id", requireAuth, async (req, res) => {
 });
 
 // POST /api/pages/:id/publish
-router.post("/:id/publish", requireAuth, async (req, res) => {
+router.post("/:id/publish", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
     const [page] = await db
       .update(pagesTable)
       .set({ isPublished: true, updatedAt: new Date() })
-      .where(and(eq(pagesTable.id, id), eq(pagesTable.clerkId, clerkId)))
+      .where(eq(pagesTable.id, id))
       .returning();
 
     if (!page) { res.status(404).json({ error: "Not found" }); return; }
@@ -191,16 +175,15 @@ router.post("/:id/publish", requireAuth, async (req, res) => {
 });
 
 // POST /api/pages/:id/unpublish
-router.post("/:id/unpublish", requireAuth, async (req, res) => {
+router.post("/:id/unpublish", async (req, res) => {
   try {
-    const { clerkId } = req as AuthedRequest;
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
     const [page] = await db
       .update(pagesTable)
       .set({ isPublished: false, updatedAt: new Date() })
-      .where(and(eq(pagesTable.id, id), eq(pagesTable.clerkId, clerkId)))
+      .where(eq(pagesTable.id, id))
       .returning();
 
     if (!page) { res.status(404).json({ error: "Not found" }); return; }

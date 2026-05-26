@@ -1,21 +1,33 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useListPages, useCreatePage, useGetMyStats, useDeletePage, usePublishPage, useUnpublishPage, useGetRecentPages, getListPagesQueryKey, getGetMyStatsQueryKey, getGetRecentPagesQueryKey } from "@workspace/api-client-react";
-import { Plus, Eye, Heart, Star, MoreVertical, Globe, FileEdit, UserCircle, Clock } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCreatePage, useDeletePage, usePublishPage, useUnpublishPage } from "@workspace/api-client-react";
+import { Plus, Eye, Heart, Globe, FileEdit, Trash2, MoreVertical, Loader2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useClerk } from "@clerk/react";
+import { getLocalPageIds, addLocalPageId, removeLocalPageId } from "@/lib/localPages";
+import type { Page } from "@workspace/api-client-react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
-  const queryClient = useQueryClient();
-  const { signOut } = useClerk();
+  const [pages, setPages] = useState<Page[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const { data: stats, isLoading: statsLoading } = useGetMyStats({ query: { queryKey: getGetMyStatsQueryKey() } });
-  const { data: pages, isLoading: pagesLoading } = useListPages({ query: { queryKey: getListPagesQueryKey() } });
-  const { data: recentPages } = useGetRecentPages({ query: { queryKey: getGetRecentPagesQueryKey() } });
+  const fetchPages = async () => {
+    const ids = getLocalPageIds();
+    if (ids.length === 0) { setPages([]); setLoading(false); return; }
+    try {
+      const res = await fetch(`/api/pages?ids=${ids.join(",")}`);
+      const data = await res.json();
+      setPages(data);
+    } catch {
+      setPages([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchPages(); }, []);
 
   const createPage = useCreatePage();
   const deletePage = useDeletePage();
@@ -25,6 +37,7 @@ export default function Dashboard() {
   const handleCreate = () => {
     createPage.mutate({ data: { title: "New Page", theme: "romantic" } }, {
       onSuccess: (page) => {
+        addLocalPageId(page.id);
         setLocation(`/editor/${page.id}`);
       }
     });
@@ -33,9 +46,8 @@ export default function Dashboard() {
   const handleDelete = (id: number) => {
     deletePage.mutate({ id }, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getListPagesQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetMyStatsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetRecentPagesQueryKey() });
+        removeLocalPageId(id);
+        setPages(prev => prev.filter(p => p.id !== id));
       }
     });
   };
@@ -43,175 +55,152 @@ export default function Dashboard() {
   const handleTogglePublish = (id: number, isPublished: boolean) => {
     const mutation = isPublished ? unpublishPage : publishPage;
     mutation.mutate({ id }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getListPagesQueryKey() });
+      onSuccess: (updated) => {
+        setPages(prev => prev.map(p => p.id === id ? updated : p));
       }
     });
   };
 
+  const totalViews = pages.reduce((s, p) => s + (p.viewCount ?? 0), 0);
+  const totalHearts = pages.reduce((s, p) => s + (p.reactionCounts?.heart ?? 0), 0);
+
   return (
-    <div className="min-h-screen bg-[#fff0f3] p-6 md:p-12 font-sans">
-      <div className="max-w-6xl mx-auto space-y-12">
-        <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-             <Link href="/">
-               <img src="/logo.svg" alt="PageCrush Logo" className="w-12 h-12 cursor-pointer" />
-             </Link>
-             <div>
-               <h1 className="text-3xl font-serif font-bold text-[#3d1a24]">Your Pages</h1>
-               <p className="text-[#3d1a24]/60">Manage your glowing creations</p>
-             </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" className="rounded-xl text-[#3d1a24]/70 hover:text-[#3d1a24] hover:bg-white/50" onClick={() => signOut({ redirectUrl: "/" })}>
-              <UserCircle className="w-5 h-5 mr-2" />
-              Sign Out
-            </Button>
-            <Button onClick={handleCreate} disabled={createPage.isPending} className="bg-[#ff477e] hover:bg-[#e03e6e] text-white rounded-xl shadow-md h-12 px-6 border-0">
-              <Plus className="w-5 h-5 mr-2" />
-              New Page
-            </Button>
-          </div>
-        </header>
+    <div className="min-h-screen bg-[#fff0f3] font-sans">
+      {/* Header */}
+      <header className="border-b border-pink-100 bg-white/70 backdrop-blur-sm sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <img src="/logo.svg" alt="PageCrush" className="w-9 h-9" />
+            <span className="text-xl font-serif font-bold text-[#ff477e]">PageCrush</span>
+          </Link>
+          <Button
+            className="bg-[#ff477e] hover:bg-[#e03e6e] text-white rounded-xl shadow-md shadow-[#ff477e]/20 font-bold border-0 gap-2"
+            onClick={handleCreate}
+            disabled={createPage.isPending}
+          >
+            {createPage.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            New Page
+          </Button>
+        </div>
+      </header>
 
-        {statsLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Skeleton className="h-32 rounded-2xl bg-white/50" />
-            <Skeleton className="h-32 rounded-2xl bg-white/50" />
-            <Skeleton className="h-32 rounded-2xl bg-white/50" />
-          </div>
-        ) : stats ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="rounded-2xl border-white shadow-sm bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-[#3d1a24]/50 uppercase tracking-wider">Total Views</p>
-                    <p className="text-4xl font-bold text-[#3d1a24] mt-2">{stats.totalViews}</p>
-                  </div>
-                  <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-400">
-                    <Eye className="w-6 h-6" />
-                  </div>
+      <div className="max-w-7xl mx-auto px-6 py-10 space-y-10">
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            { label: "Pages", value: pages.length, icon: FileEdit },
+            { label: "Total views", value: totalViews, icon: Eye },
+            { label: "Hearts", value: totalHearts, icon: Heart },
+          ].map(({ label, value, icon: Icon }) => (
+            <Card key={label} className="bg-white/80 border-pink-100 shadow-sm">
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="w-10 h-10 rounded-xl bg-[#ff477e]/10 flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-[#ff477e]" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-[#3d1a24]">{value}</div>
+                  <div className="text-sm text-[#3d1a24]/50">{label}</div>
                 </div>
               </CardContent>
             </Card>
-            <Card className="rounded-2xl border-white shadow-sm bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-[#3d1a24]/50 uppercase tracking-wider">Total Reactions</p>
-                    <p className="text-4xl font-bold text-[#3d1a24] mt-2">{stats.totalReactions}</p>
-                  </div>
-                  <div className="w-12 h-12 bg-[#fff0f3] rounded-full flex items-center justify-center text-[#ff477e]">
-                    <Heart className="w-6 h-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="rounded-2xl border-white shadow-sm bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-[#3d1a24]/50 uppercase tracking-wider">Published</p>
-                    <p className="text-4xl font-bold text-[#3d1a24] mt-2">{stats.publishedPages} <span className="text-xl text-[#3d1a24]/30 font-normal">/ {stats.totalPages}</span></p>
-                  </div>
-                  <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center text-green-400">
-                    <Globe className="w-6 h-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        ) : null}
+          ))}
+        </div>
 
-        {recentPages && recentPages.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-[#3d1a24] flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#ff477e]" /> Jump Back In
-            </h2>
-            <div className="flex gap-4 overflow-x-auto pb-4 snap-x">
-              {recentPages.map(page => (
-                <div 
-                  key={page.id} 
-                  onClick={() => setLocation(`/editor/${page.id}`)}
-                  className="shrink-0 w-64 aspect-video bg-white/80 backdrop-blur-sm rounded-2xl border border-white p-4 cursor-pointer hover:shadow-lg transition-all hover:-translate-y-1 snap-start relative overflow-hidden group"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#fce4ec] to-[#f8bbd9] opacity-20 group-hover:opacity-40 transition-opacity"></div>
-                  <h3 className="font-serif font-bold text-xl text-[#3d1a24] relative z-10">{page.title}</h3>
-                  <p className="text-sm text-[#3d1a24]/60 mt-1 relative z-10">Edited recently</p>
-                </div>
-              ))}
+        {/* Pages grid */}
+        <div>
+          <h2 className="text-xl font-bold text-[#3d1a24] mb-5">Your Pages</h2>
+
+          {loading ? (
+            <div className="flex items-center justify-center py-24">
+              <Loader2 className="w-8 h-8 text-[#ff477e] animate-spin" />
             </div>
-          </div>
-        )}
-
-        <div className="space-y-6">
-          <h2 className="text-xl font-bold text-[#3d1a24]">All Pages</h2>
-          {pagesLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map(i => <Skeleton key={i} className="h-64 rounded-2xl bg-white/50" />)}
-            </div>
-          ) : pages?.length === 0 ? (
-            <div className="bg-white/50 backdrop-blur-sm rounded-3xl border border-dashed border-[#ff477e]/30 p-12 text-center flex flex-col items-center justify-center shadow-sm">
-              <div className="w-20 h-20 bg-[#fff0f3] rounded-full flex items-center justify-center text-[#ff477e] mb-6 shadow-inner">
-                <Star className="w-10 h-10" />
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-[#3d1a24] mb-2">No pages yet</h3>
-              <p className="text-[#3d1a24]/60 mb-8 max-w-sm">Create your first PageCrush to share a luminous, animated message with someone special.</p>
-              <Button onClick={handleCreate} disabled={createPage.isPending} className="bg-[#ff477e] hover:bg-[#e03e6e] text-white rounded-xl shadow-md px-8 py-6 h-auto text-lg">
-                <Plus className="w-5 h-5 mr-2" />
-                Create a Page
+          ) : pages.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-24 text-center">
+              <div className="text-6xl mb-5">🌸</div>
+              <h3 className="text-xl font-bold text-[#3d1a24] mb-2">No pages yet</h3>
+              <p className="text-[#3d1a24]/50 mb-6">Create your first emotional page and share it with someone special.</p>
+              <Button
+                className="bg-[#ff477e] hover:bg-[#e03e6e] text-white rounded-xl font-bold border-0 gap-2"
+                onClick={handleCreate}
+              >
+                <Plus className="w-4 h-4" /> Create first page
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pages?.map(page => (
-                <Card key={page.id} className="group rounded-2xl border-white bg-white/80 backdrop-blur-sm shadow-sm overflow-hidden hover:shadow-xl transition-all hover:-translate-y-1 relative">
-                  <div className="aspect-[4/3] bg-gradient-to-br from-[#fce4ec] to-[#f8bbd9] flex items-center justify-center p-6 relative overflow-hidden">
-                    <span className="font-serif text-3xl text-center text-[#3d1a24] font-bold opacity-70 leading-tight">{page.title}</span>
-                    <div className="absolute inset-0 bg-white/0 group-hover:bg-white/20 transition-colors cursor-pointer" onClick={() => setLocation(`/editor/${page.id}`)} />
-                  </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {pages.map(page => (
+                <Card key={page.id} className="bg-white/80 border-pink-100 shadow-sm hover:shadow-md transition-shadow group overflow-hidden">
+                  {/* Theme preview strip */}
+                  <div className={`h-2 w-full ${
+                    page.theme === "dark" ? "bg-gradient-to-r from-purple-900 to-indigo-900" :
+                    page.theme === "cute" ? "bg-gradient-to-r from-pink-300 to-yellow-200" :
+                    "bg-gradient-to-r from-[#ff477e] to-[#ffb7c5]"
+                  }`} />
                   <CardContent className="p-5">
-                    <div className="flex items-center justify-between mb-4">
-                      <div>
-                        <h3 className="font-bold text-[#3d1a24] truncate max-w-[180px]">{page.title}</h3>
-                        <p className="text-xs text-[#3d1a24]/60 mt-1">
-                          {page.isPublished ? <span className="text-green-500 font-bold flex items-center gap-1"><Globe className="w-3 h-3"/> Published</span> : <span className="text-amber-500 font-bold flex items-center gap-1"><FileEdit className="w-3 h-3"/> Draft</span>}
-                        </p>
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-[#3d1a24] truncate text-lg">{page.title}</h3>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                            page.isPublished
+                              ? "bg-green-100 text-green-700"
+                              : "bg-gray-100 text-gray-500"
+                          }`}>
+                            {page.isPublished ? "Published" : "Draft"}
+                          </span>
+                          <span className="text-xs text-[#3d1a24]/40 capitalize">{page.theme}</span>
+                        </div>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[#3d1a24]/50 hover:text-[#3d1a24] hover:bg-black/5">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-[#3d1a24]/40 hover:text-[#ff477e]">
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="rounded-xl border-white shadow-lg bg-white/95 backdrop-blur-md">
-                          <DropdownMenuItem onClick={() => setLocation(`/editor/${page.id}`)} className="cursor-pointer">
-                            Edit Canvas
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => setLocation(`/editor/${page.id}`)}>
+                            <FileEdit className="w-4 h-4 mr-2" /> Edit
                           </DropdownMenuItem>
-                          {page.isPublished && (
-                            <DropdownMenuItem onClick={() => setLocation(`/p/${page.slug}`)} className="cursor-pointer">
-                              View Live
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem onClick={() => handleTogglePublish(page.id, page.isPublished)} className="cursor-pointer">
+                          <DropdownMenuItem onClick={() => handleTogglePublish(page.id, page.isPublished)}>
+                            <Globe className="w-4 h-4 mr-2" />
                             {page.isPublished ? "Unpublish" : "Publish"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-500 focus:text-red-600 focus:bg-red-50 cursor-pointer" onClick={() => handleDelete(page.id)}>
-                            Delete Page
+                          {page.isPublished && (
+                            <DropdownMenuItem onClick={() => window.open(`/p/${page.slug}`, "_blank")}>
+                              <Eye className="w-4 h-4 mr-2" /> View live
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            className="text-red-500 focus:text-red-500"
+                            onClick={() => handleDelete(page.id)}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" /> Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-[#3d1a24]/60 font-medium">
-                      <div className="flex items-center gap-1">
-                        <Eye className="w-4 h-4" />
-                        <span>{page.viewCount}</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-[#ff477e]/80">
-                        <Heart className="w-4 h-4" />
-                        <span>{(page.reactionCounts?.heart || 0) + (page.reactionCounts?.fire || 0) + (page.reactionCounts?.star || 0) + (page.reactionCounts?.eyes || 0) + (page.reactionCounts?.cry || 0)}</span>
-                      </div>
+
+                    <div className="flex items-center gap-4 text-sm text-[#3d1a24]/50 mt-4">
+                      <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> {page.viewCount ?? 0}</span>
+                      <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> {page.reactionCounts?.heart ?? 0}</span>
+                    </div>
+
+                    <div className="flex gap-2 mt-4">
+                      <Button
+                        className="flex-1 bg-[#ff477e] hover:bg-[#e03e6e] text-white rounded-lg font-bold border-0 text-sm h-8"
+                        onClick={() => setLocation(`/editor/${page.id}`)}
+                      >
+                        Edit
+                      </Button>
+                      {page.isPublished && (
+                        <Button
+                          variant="outline"
+                          className="flex-1 border-pink-200 text-[#ff477e] hover:bg-pink-50 rounded-lg text-sm h-8"
+                          onClick={() => window.open(`/p/${page.slug}`, "_blank")}
+                        >
+                          View
+                        </Button>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

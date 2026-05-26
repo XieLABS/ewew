@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useGetPage, useUpdatePage, useListElements, useBatchUpdateElements, useCreateElement, useDeleteElement, getGetPageQueryKey, getListElementsQueryKey, batchUpdateElements, deleteElement, usePublishPage, useUnpublishPage } from "@workspace/api-client-react";
+import { useGetPage, useUpdatePage, useListElements, useBatchUpdateElements, useCreateElement, useDeleteElement, usePublishPage, useUnpublishPage, getGetPageQueryKey, getListElementsQueryKey } from "@workspace/api-client-react";
 import { Type, Image as ImageIcon, Square, SmilePlus, Loader2, ArrowLeft, Save, Trash2, Check, Settings, Globe, MousePointer2, Undo, Redo, LayoutTemplate } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -42,6 +42,8 @@ export default function Editor() {
   const updatePage = useUpdatePage();
   const publishPage = usePublishPage();
   const unpublishPage = useUnpublishPage();
+  const batchUpdateElements = useBatchUpdateElements();
+  const deleteElement = useDeleteElement();
 
   const handleTogglePublish = () => {
     if (!page) return;
@@ -255,7 +257,7 @@ export default function Editor() {
 
   const handleDelete = () => {
     if (selectedId) {
-      deleteElement.mutate({ id: selectedId }, {
+      deleteElement.mutate({ elementId: selectedId }, {
         onSuccess: () => {
           const newElements = elements.filter(e => e.id !== selectedId);
           setElements(newElements);

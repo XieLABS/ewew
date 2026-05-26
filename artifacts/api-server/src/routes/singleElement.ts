@@ -1,13 +1,12 @@
 import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { db, elementsTable } from "@workspace/db";
-import { requireAuth } from "../middlewares/requireAuth";
 import { formatElement } from "./pages";
 
 const router = Router();
 
 // PATCH /api/elements/:elementId
-router.patch("/:elementId", requireAuth, async (req, res) => {
+router.patch("/:elementId", async (req, res) => {
   try {
     const elementId = parseInt(String(req.params.elementId));
     if (isNaN(elementId)) { res.status(400).json({ error: "Invalid id" }); return; }
@@ -40,7 +39,7 @@ router.patch("/:elementId", requireAuth, async (req, res) => {
 });
 
 // DELETE /api/elements/:elementId
-router.delete("/:elementId", requireAuth, async (req, res) => {
+router.delete("/:elementId", async (req, res) => {
   try {
     const elementId = parseInt(String(req.params.elementId));
     if (isNaN(elementId)) { res.status(400).json({ error: "Invalid id" }); return; }

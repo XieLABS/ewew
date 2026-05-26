@@ -2,7 +2,7 @@ import { pgTable, text, timestamp, serial, boolean, integer, jsonb } from "drizz
 
 export const pagesTable = pgTable("pages", {
   id: serial("id").primaryKey(),
-  clerkId: text("clerk_id").notNull(),
+  clerkId: text("clerk_id"),
   title: text("title").notNull().default("Untitled Page"),
   slug: text("slug").notNull().unique(),
   isPublished: boolean("is_published").notNull().default(false),
